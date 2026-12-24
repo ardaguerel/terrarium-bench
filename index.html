@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terrarium Bench</title>
+<meta name="description" content="Build a terrarium in cross-section and watch a simplified water, heat and CO2 model run on it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%232C5986' stroke-width='2'%3E%3Cpath d='M6 27h20M8 27V13a8 8 0 0 1 16 0v14M12 27c0-4 1.5-6 4-7.5M16 27c0-3 1.2-5.5 4-6.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M6 27h20"/><path d="M8 27V13a8 8 0 0 1 16 0v14"/><circle cx="16" cy="4.5" r="1.4"/><path d="M16 6v-.2"/>
+      <path d="M12 27c0-4 1.5-6 4-7.5M16 27c0-3 1.2-5.5 4-6.5" stroke-linecap="round"/><path d="M8 23h16" stroke-dasharray="1.5 2"/>
+    </svg>
+    <div class="brand-txt">
+      <h1>Terrarium Bench</h1>
+      <input id="buildName" class="build-name" type="text" aria-label="Build name" maxlength="60">
+    </div>
+  </div>
+  <div class="clock">
+    <span class="lbl">Sim clock</span>
+    <span id="clk" class="clk">Day 2 · 08:00</span>
+    <span id="phase" class="pill"><i></i><span>Photoperiod</span></span>
+  </div>
+  <div class="simctl">
+    <button id="play" class="btn icon" aria-label="Pause simulation" title="Pause / resume"></button>
+    <div class="seg" id="speed" role="group" aria-label="Simulation speed">
+      <button data-v="2" aria-pressed="false">2 min/s</button>
+      <button data-v="10" aria-pressed="true">10 min/s</button>
+      <button data-v="60" aria-pressed="false">1 h/s</button>
+      <button data-v="240" aria-pressed="false">4 h/s</button>
+    </div>
+    <button id="ff" class="btn">Advance 24 h</button>
+    <button id="resetEnv" class="btn">Reset climate</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT -->
+  <aside class="col left">
+    <section class="card" aria-labelledby="hVessel">
+      <header class="card-h"><h2 id="hVessel">Vessel</h2><span class="meta" id="vesselMeta"></span></header>
+      <div class="card-b">
+        <label class="field"><span>Preset</span>
+          <select id="vPreset"></select>
+        </label>
+        <label class="field"><span>Form</span>
+          <select id="vShape"><option value="rect">Rectangular glass tank</option><option value="cloche">Cylindrical cloche with dome</option></select>
+        </label>
+        <div class="dims">
+          <label>Width<span class="unit"><input id="vW" type="number" min="15" max="120" step="1"></span></label>
+          <label>Depth<span class="unit"><input id="vD" type="number" min="15" max="80" step="1"></span></label>
+          <label>Height<span class="unit"><input id="vH" type="number" min="15" max="100" step="1"></span></label>
+        </div>
+        <dl class="stats" id="vStats"></dl>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="hStrata">
+      <header class="card-h"><h2 id="hStrata">Substrate stratigraphy</h2><span class="meta" id="strataMeta"></span></header>
+      <div class="card-b">
+        <div class="strata-cap"><span>Surface</span><span>read top → base</span></div>
+        <ul class="strata" id="strata"></ul>
+        <div class="strata-cap"><span>Vessel floor</span><span></span></div>
+        <div class="add-row">
+          <select id="addMat" aria-label="Material for new stratum"></select>
+          <button class="btn" id="addLayer">Add on top</button>
+        </div>
+        <div class="ctl">
+          <label for="grade">Terrain grade</label>
+          <input id="grade" type="range" min="-10" max="10" step="0.5">
+          <output id="gradeOut"></output>
+        </div>
+        <dl class="stats" id="sStats"></dl>
+        <ul class="flags" id="sFlags"></ul>
+      </div>
+    </section>
+  </aside>
+
+  <!-- CENTRE -->
+  <section class="col center">
+    <section class="card stage" aria-labelledby="hStage">
+      <h2 id="hStage" class="sr">Cross-section</h2>
+      <div class="stage-bar">
+        <p class="hint" id="hint"></p>
+        <div class="stage-tools">
+          <select id="tplSel" aria-label="Build template">
+            <option value="tropical">Tropical closed tank</option>
+            <option value="fernery">Fern gully</option>
+            <option value="bog">Bog garden</option>
+            <option value="arid">Arid open tank</option>
+            <option value="cloche">Moss cloche</option>
+            <option value="empty">Empty vessel</option>
+          </select>
+          <button class="btn" id="tplLoad">Load template</button>
+          <button class="btn" id="grid" aria-pressed="false">Grid</button>
+          <button class="btn danger" id="clearItems">Clear specimens</button>
+        </div>
+      </div>
+      <div class="cv-wrap"><canvas id="tank" role="img" aria-label="Front cross-section of the terrarium" tabindex="0"></canvas></div>
+    </section>
+
+    <div class="tiles" id="tiles" aria-label="Live telemetry"></div>
+
+    <section class="card" aria-labelledby="hChart">
+      <header class="card-h"><h2 id="hChart">Telemetry log</h2><span class="meta">last 72 h · 10 min sampling · shaded = dark period</span></header>
+      <div class="card-b" style="padding-top:8px"><canvas id="chart" aria-label="Telemetry chart of temperature, humidity, substrate water, CO2 and PPFD over the last 72 hours" role="img"></canvas></div>
+    </section>
+  </section>
+
+  <!-- RIGHT -->
+  <aside class="col right">
+    <section class="card" aria-labelledby="hCat">
+      <header class="card-h"><h2 id="hCat">Catalogue</h2><span class="meta">select, then click the tank</span></header>
+      <div class="card-b">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tabFlora" aria-selected="true" aria-controls="palFlora">Flora</button>
+          <button role="tab" id="tabHard" aria-selected="false" aria-controls="palHard">Hardscape</button>
+        </div>
+        <input id="find" type="text" placeholder="Search name or family" aria-label="Search the catalogue">
+        <div class="chips" id="groups" role="group" aria-label="Plant group"></div>
+        <p class="empty" id="noHit" hidden>Nothing matches. Clear the search or pick another group.</p>
+        <div class="pal" id="palFlora" role="tabpanel" aria-labelledby="tabFlora"></div>
+        <div class="pal" id="palHard" role="tabpanel" aria-labelledby="tabHard" hidden></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="hInsp">
+      <header class="card-h"><h2 id="hInsp">Specimen</h2><span class="meta" id="inspMeta"></span></header>
+      <div class="card-b" id="insp"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hCare">
+      <header class="card-h"><h2 id="hCare">Care &amp; environment</h2><span class="meta" id="careMeta"></span></header>
+      <div class="card-b">
+        <div class="care-group">
+          <span class="sub-h">Water</span>
+          <div class="row">
+            <select id="sprays" aria-label="Number of sprays"><option value="5">5 sprays</option><option value="10" selected>10 sprays</option><option value="20">20 sprays</option></select>
+            <button class="btn primary" id="mist">Mist</button>
+            <span class="note">≈ <span id="sprayMl"></span> mL per spray</span>
+          </div>
+          <div class="water-row">
+            <span class="unit"><input id="pourMl" type="number" min="10" max="2000" step="10" value="100" aria-label="Water volume in millilitres"></span>
+            <button class="btn" id="pour">Pour into substrate</button>
+          </div>
+        </div>
+        <div class="care-group">
+          <span class="sub-h">Lid &amp; air exchange</span>
+          <div class="seg" id="lid" role="group" aria-label="Lid position">
+            <button data-v="closed">Closed</button><button data-v="vented">Vented</button><button data-v="open">Open</button>
+          </div>
+          <label class="check"><input type="checkbox" id="fan"><span>Circulation fan<small>Adds about <span id="fanAch"></span> air changes per hour</small></span></label>
+        </div>
+        <div class="care-group">
+          <span class="sub-h">Lighting</span>
+          <div class="ctl"><label for="lightW">LED power</label><input id="lightW" type="range" min="0" max="40" step="1"><output id="lightWOut"></output></div>
+          <div class="ctl"><label for="photo">Photoperiod</label><input id="photo" type="range" min="0" max="18" step="0.5"><output id="photoOut"></output></div>
+          <div class="ctl"><label for="onHour">Lights on at</label><select id="onHour"></select><span></span></div>
+          <p class="readout" id="lightRead"></p>
+        </div>
+        <div class="care-group">
+          <span class="sub-h">Room</span>
+          <div class="ctl"><label for="roomT">Air temperature</label><input id="roomT" type="range" min="12" max="32" step="0.5"><output id="roomTOut"></output></div>
+          <div class="ctl"><label for="roomRH">Relative humidity</label><input id="roomRH" type="range" min="15" max="85" step="1"><output id="roomRHOut"></output></div>
+        </div>
+        <div class="care-group">
+          <span class="sub-h">Bioactive</span>
+          <label class="check"><input type="checkbox" id="crew"><span>Clean-up crew<small><em>Folsomia candida</em> and <em>Trichorhina tomentosa</em> graze mould and detritus</small></span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="hCompat">
+      <header class="card-h"><h2 id="hCompat">Compatibility</h2><span class="meta" id="compatMeta"></span></header>
+      <div class="card-b">
+        <div class="envelope" id="envelope"></div>
+        <div class="mx-wrap"><table class="mx" id="matrix"></table></div>
+        <span class="sub-h">Alerts</span>
+        <ul class="flags" id="alerts"></ul>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="hMan">
+      <header class="card-h"><h2 id="hMan">Build manifest</h2><button class="btn" id="copyMan">Copy</button></header>
+      <div class="card-b"><pre id="manifest"></pre><p class="note">Masses are dry bulk estimates. Species tolerances are indicative husbandry ranges, not measured limits.</p></div>
+    </section>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/plants.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

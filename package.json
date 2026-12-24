@@ -1,0 +1,8 @@
+{
+  "name": "terrarium-bench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Terrarium builder with a simplified climate model, in one static page",
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
