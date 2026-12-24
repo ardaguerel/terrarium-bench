@@ -2,10 +2,12 @@
 
 Build a terrarium in cross-section and watch how it behaves. You choose the vessel, stack the substrate layers and place plants, stone and wood; a simplified water, heat and CO₂ model then runs on a fast clock and shows the climate that build would settle into. It is a static web page: no installation, no server, and no data leaves the browser.
 
+**[Open Terrarium Bench](https://ardaguerel.github.io/terrarium-bench/)**
+
 ## Use
 
-1. Download the repository (**Code > Download ZIP**) and extract it.
-2. Open `index.html` in a current browser.
+1. Open the [live page](https://ardaguerel.github.io/terrarium-bench/) in a current browser.
+2. To use it offline instead, download the repository (**Code > Download ZIP**), extract it and open `index.html`.
 3. Pick a template, or start from *Empty vessel*, then press **Load template** twice (the second press confirms).
 4. Choose a plant or stone in the catalogue and click inside the vessel. Drag to move it. `Delete` removes the selected item, arrow keys nudge it, `Esc` cancels.
 5. Change the lid, light, water or room conditions, and press **Advance 24 h** to see the effect.
