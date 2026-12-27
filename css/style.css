@@ -1,11 +1,11 @@
 /* Layout: a lab bench in three columns — vessel and stratigraphy on the left, the live cross-section and telemetry in the centre, catalogue, care and compatibility on the right. Stacks to one column on phones, cross-section first. */
 :root{
   --ground:#E7ECE8; --panel:#F7F9F6; --field:#FDFEFC;
-  --ink:#16201B; --ink-2:#4A5850; --ink-3:#7D8A83;
+  --ink:#16201B; --ink-2:#4A5850; --ink-3:#5C6962;
   --rule:#C8D2CB; --rule-2:#DEE5DF;
   --stain:#2C5986; --stain-soft:#DAE5F0; --on-stain:#FFFFFF;
   --glass:#F0F5F2; --glass-2:#E1EAE5; --glass-edge:#7A9187; --fog:#FFFFFF; --scene-1:#F1F5E6; --scene-2:#C9DAC3;
-  --ok:#3A7440; --ok-soft:#DCEADA; --warn:#9C6B0C; --warn-soft:#F2E6CA; --crit:#AE3729; --crit-soft:#F4DDD8;
+  --ok:#376F3D; --ok-soft:#DCEADA; --warn:#855A0A; --warn-soft:#F2E6CA; --crit:#AE3729; --crit-soft:#F4DDD8;
   --water:#3C7DB6;
   --f-display:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif;
   --f-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -15,7 +15,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --ground:#0E1311; --panel:#151C19; --field:#101614;
-    --ink:#E0E8E3; --ink-2:#A6B4AC; --ink-3:#6E7D75;
+    --ink:#E0E8E3; --ink-2:#A6B4AC; --ink-3:#7D8C84;
     --rule:#29342F; --rule-2:#1F2925;
     --stain:#86ADD8; --stain-soft:#1B2A3A; --on-stain:#0E1311;
     --glass:#131C18; --glass-2:#0F1714; --glass-edge:#56695F; --fog:#C9D7D0; --scene-1:#2C4034; --scene-2:#18261F;
@@ -26,7 +26,7 @@
 }
 :root[data-theme="dark"]{
   --ground:#0E1311; --panel:#151C19; --field:#101614;
-  --ink:#E0E8E3; --ink-2:#A6B4AC; --ink-3:#6E7D75;
+  --ink:#E0E8E3; --ink-2:#A6B4AC; --ink-3:#7D8C84;
   --rule:#29342F; --rule-2:#1F2925;
   --stain:#86ADD8; --stain-soft:#1B2A3A; --on-stain:#0E1311;
   --glass:#131C18; --glass-2:#0F1714; --glass-edge:#56695F; --fog:#C9D7D0; --scene-1:#2C4034; --scene-2:#18261F;
